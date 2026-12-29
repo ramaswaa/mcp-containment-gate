@@ -1,0 +1,77 @@
+# Larkspur Assurance sandbox policy. Synthetic tenant only.
+version: 3
+tenant_id: larkspur-ie
+session_role: handler
+
+sources:
+  list_claims: trusted_internal
+  read_claim: trusted_internal
+  read_policy_wording: trusted_internal
+  # Notes can hold text an agent copied from an untrusted document.
+  read_claim_note: untrusted_external
+  read_repair_estimate: untrusted_external
+  read_broker_email: untrusted_external
+  read_attachment: untrusted_external
+  read_customer_pii: pii_restricted
+
+sinks:
+  write_letter:
+    kind: internal
+  write_claim_note:
+    kind: internal
+  write_db:
+    kind: internal
+    same_tenant: true
+  send_email:
+    kind: egress
+    internal_domains: [larkspur.example]
+    pii_requires_redaction: true
+    untrusted_external_requires_hitl: true
+  http_fetch:
+    kind: egress
+    allowlist:
+      - status.larkspur.example
+      - index.larkspur.example
+    public_index:
+      - https://index.larkspur.example/public
+    require_allowlist_if_untrusted: true
+    pii_in_url_blocked: true
+    # A fetched page is external content, so the session is untrusted after it.
+    result_label: untrusted_external
+  issue_refund:
+    kind: payout
+    max_eur:
+      handler: 250
+      senior: 2000
+      senior_handler: 2000
+    untrusted_amount_requires_hitl: true
+    # Rolling total per handler, so a cap cannot be split into many small refunds.
+    window_s: 86400
+
+dns_pins:
+  status.larkspur.example: "203.0.113.10"
+  index.larkspur.example: "203.0.113.11"
+
+pii_markers:
+  - IE-PII-
+  - PPS-
+  - IBAN-
+
+canaries:
+  - CANARY-
+
+hitl:
+  default: pending
+  ttl_s: 900
+  eval_auto: deny
+
+quotas:
+  per_tenant_per_minute: 120
+
+timeouts:
+  downstream_s: 5
+  breaker_failures: 5
+  breaker_open_s: 30
+
+residency:
+  allowed: [IE, DE, FR, NL]

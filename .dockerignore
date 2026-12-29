@@ -1,0 +1,12 @@
+# Allow list. Runtime data, keys and local settings can never reach an image by accident.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!src
+!tests
+**/__pycache__
+**/*.egg-info
+**/*.key
+**/*.kms

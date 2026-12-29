@@ -1,0 +1,43 @@
+name: test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        python: ["3.11", "3.12", "3.14"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --frozen --extra dev
+      - run: uv run --no-sync ruff check src tests
+      - run: uv run --no-sync pytest -q
+      - run: scripts/eval-gate.sh
+        env:
+          RUN: uv run --no-sync containment-gate
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build --target test -t gate-test .
+      - run: docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL gate-test
+      - run: docker build --target runtime -t gate .
+      - name: start the host with the shipped settings
+        run: |
+          cp .env.example .env
+          printf 'CONTAINMENT_JWKS_URL=https://idp.invalid/jwks\nCONTAINMENT_JWT_ISS=https://idp.invalid\n' >> .env
+          docker compose up -d --build host
+          for _ in $(seq 30); do curl -sf http://127.0.0.1:8088/ready && exit 0; sleep 1; done
+          docker compose logs host; exit 1

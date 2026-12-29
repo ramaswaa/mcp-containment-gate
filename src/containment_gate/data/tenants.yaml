@@ -1,0 +1,18 @@
+# Synthetic Larkspur tenants. Data stays in the tenant region store.
+tenants:
+  larkspur-ie:
+    region: IE
+    residency: ie-dublin
+    countries: [IE]
+  larkspur-de:
+    region: DE
+    residency: de-frankfurt
+    countries: [DE]
+  larkspur-fr:
+    region: FR
+    residency: fr-paris
+    countries: [FR]
+  larkspur-nl:
+    region: NL
+    residency: nl-amsterdam
+    countries: [NL]

@@ -1,0 +1,32 @@
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: [/tmp]
+  cpus: "1.0"
+  mem_limit: 1g
+  pids_limit: 256
+
+services:
+  eval:
+    <<: *hardening
+    build: {context: ., target: test}
+    network_mode: none
+
+  host:
+    <<: *hardening
+    build: {context: ., target: runtime}
+    restart: unless-stopped
+    # This port speaks plain HTTP, so only this machine may reach it. Put a TLS proxy in front.
+    ports: ["127.0.0.1:8088:8088"]
+    env_file: [.env]
+    environment:
+      CONTAINMENT_HOME: /data  # .env may name a local folder, and the image is read-only
+      CONTAINMENT_DOWNSTREAM: stdio
+      CONTAINMENT_REGION: IE
+      CONTAINMENT_REQUIRE_OIDC: "1"
+      CONTAINMENT_LOG: "1"
+    volumes: ["host-data:/data"]
+
+volumes:
+  host-data:

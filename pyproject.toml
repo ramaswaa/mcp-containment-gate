@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-containment-gate"
+version = "0.6.0"
+description = "Taint-enforced MCP sink gateway with an operated reference host and noise-aware evals"
+requires-python = ">=3.11"
+dependencies = ["pyyaml>=6", "mcp>=2", "cryptography>=42", "PyJWT>=2.8"]
+
+[project.optional-dependencies]
+serve = ["fastapi>=0.115", "uvicorn>=0.32"]
+live = ["anthropic>=0.40", "openai>=1.40"]
+aws = ["boto3>=1.34"]
+dev = ["pytest>=8", "fastapi>=0.115", "uvicorn>=0.32", "httpx>=0.27", "boto3>=1.34", "ruff>=0.14"]
+otel = ["opentelemetry-api>=1.27"]
+
+[project.scripts]
+containment-gate = "containment_gate.cli:main"
+containment-gate-mcp = "containment_gate.mcp_server:main"
+containment-gate-backend = "containment_gate.backend_mcp:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+containment_gate = ["data/*.yaml", "data/*.yaml.sig", "data/*.json", "data/*.pub"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "S", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B011"]

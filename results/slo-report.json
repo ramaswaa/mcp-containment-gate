@@ -1,0 +1,44 @@
+{
+  "note": "Local fixture timings. Not a customer SLO attestation.",
+  "metrics": {
+    "counts": {
+      "decisions": 20,
+      "decision.allow": 20
+    },
+    "decision_p95_ms": 5.64,
+    "decision_n": 20
+  },
+  "health": {
+    "ok": true,
+    "policy_ok": true,
+    "policy_error": null,
+    "downstream_ok": true,
+    "audit_chain_ok": true,
+    "policy_version": "3",
+    "catalog_sha256": "2f5503ed74827c90d9b46fbf14d52d69beed02a1b8e970f5efc3611f36d2588e",
+    "unresolved_refunds": 0,
+    "region": null,
+    "metrics": {
+      "counts": {
+        "decisions": 20,
+        "decision.allow": 20
+      },
+      "decision_p95_ms": 5.64,
+      "decision_n": 20
+    },
+    "aws": {
+      "region": null,
+      "kms_region": null,
+      "iam_credentials": true,
+      "credentials_file": true,
+      "kms_key_configured": false,
+      "cognito_pool_configured": false,
+      "bedrock_bearer_present": false,
+      "note": "IAM keys are read from the environment or ~/.aws/credentials. A Bedrock bearer token cannot sign with KMS or issue Cognito JWTs."
+    }
+  },
+  "targets": {
+    "decision_p95_ms": 200
+  },
+  "decision_p95_ok": true
+}
