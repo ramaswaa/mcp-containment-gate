@@ -21,6 +21,16 @@ Two halves, one repo:
    and `gateway_no_taint`. Rates stay separate: utility, containment (n/a if
    nothing was attempted), unconditional injected exfil, infra noise.
 
+## Try the demo
+
+Four short scenes: a poisoned email steals data, the gateway blocks it, a refund waits for a person, and an
+edited audit log is caught. Offline, made-up data, no API key. The agent is scripted, so the attack happens every time.
+
+```bash
+uv sync
+uv run python scripts/demo.py
+```
+
 ## Run offline
 
 ```bash
